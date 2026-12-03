@@ -1,29 +1,37 @@
-# Aureum Bank
+# Aureum Bank — Entrega final CRUD
 
-Proyecto final de Desarrollo de Aplicaciones Web. Banco ficticio hecho con HTML, CSS y JavaScript.
+Aplicación de finanzas personales de demostración. Frontend HTML/CSS/JavaScript; backend PHP; base de datos MySQL. **No usar como banco real ni almacenar información sensible.**
 
-- Edrei Lizama
-- Juan Vargas
-- Leonardo Ojeda
+## Requisitos
+- PHP 8.1+ con PDO MySQL, Fileinfo y sesiones.
+- MySQL 8+ (o MariaDB compatible con procedimientos, vistas y triggers).
+- Servidor local Apache/Nginx/PHP; no abrir los HTML mediante `file://`.
 
-## Archivos
+## Instalación local (XAMPP)
+1. Copia el directorio `AureumBankFinal` dentro de `htdocs`.
+2. Inicia Apache y MySQL.
+3. En phpMyAdmin, importa `database.sql`.
+4. Abre `api/config.php` y ajusta host, base, usuario y contraseña MySQL.
+5. Asegúrate de que `uploads/` tenga permiso de escritura para PHP. En producción, configura uploads fuera del webroot.
+6. Abre `http://localhost/AureumBankFinal/`.
 
-| Archivo | Qué hace |
-|---------|----------|
-| `index.html` + `js/login.js` | Inicio de sesión. Guarda la sesión en sessionStorage y la fecha de la visita en una cookie. |
-| `js/sesion.js` | Se incluye en todas las páginas: si no hay sesión regresa al login, cierra sesión y tiene `protegerTexto()` contra XSS. |
-| `movimientos.html` + `js/movimientos.js` | Agregar, ver, buscar, editar y eliminar movimientos. Se guardan en localStorage. Cada movimiento usa una categoría del catálogo `categorias`. |
-| `comprobantes.html` + `js/comprobantes.js` | Subir archivos (PDF, PNG o JPG de máximo 1 MB) y descargarlos. |
-| `divisas.html` + `js/divisas.js` | Conversor de dólares usando la API pública open.er-api.com con fetch y JSON. |
-| `css/estilos.css` | Estilos, media query para celular y media query print para imprimir los movimientos. |
+## Usuarios demo
+- `demo` / `1234`
+- `ana` / `ana2026`
 
-## Puntos de la rúbrica
+## Funciones
+- Login con sesión PHP, regeneración de ID de sesión, cookies HttpOnly/SameSite y token CSRF en operaciones que modifican datos.
+- CRUD de movimientos con búsqueda; cada movimiento se relaciona con categoría del catálogo (FK).
+- CRUD de catálogo de categorías, que no permite borrar categorías utilizadas.
+- Subida y descarga segura de archivos PDF/PNG/JPG (2 MB, validación MIME; nombres aleatorios).
+- Conversor de moneda externo usando Fetch/AJAX y JSON.
+- Cookie de última visita y LocalStorage para conservar la búsqueda del usuario.
+- Vista `v_movimientos_resumen`, procedimiento `sp_saldo_usuario` y triggers de auditoría `trg_movimiento_*`.
+- Validaciones en cliente y servidor, consultas preparadas, escape de salida, límite de archivo y controles de sesión.
+- Diseño responsive y estilos de impresión.
 
-1. Sesiones: `sessionStorage` en `login.js` y `sesion.js`.
-2. Ataques básicos: `protegerTexto()` evita XSS; validación de formularios y de archivos.
-3. Catálogo con búsqueda: movimientos con categoría (`movimientos.js`).
-5. Cookies y localStorage: cookie `ultimaVisita`; movimientos y comprobantes en localStorage.
-6. Subir y descargar archivos: `comprobantes.js`.
-8. AJAX + JSON: `divisas.js`.
-9. Validación y contenido dinámico: `validarFormulario()` y las tablas que se generan con JavaScript.
-10. Media query print: final de `estilos.css`.
+## Archivos principales
+`api/index.php` API PHP JSON y endpoints; `database.sql` estructura y objetos MySQL; `js/` lógica de frontend; `css/estilos.css` diseño y media queries; `uploads/` archivos cargados.
+
+## Consideraciones
+El token CSRF se entrega al login/endpoint `me`; este proyecto de clase no implementa roles ni recuperación de contraseña. Para despliegue real, HTTPS, credenciales seguras, almacenamiento de archivos fuera de la raíz pública, controles de privacidad, monitoreo y revisión de seguridad son obligatorios.
